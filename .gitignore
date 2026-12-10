@@ -1,0 +1,86 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+venv/
+env/
+.venv/
+
+# Environment
+.env
+*.env.local
+
+# Node
+node_modules/
+frontend/dist/
+frontend/build/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Database
+*.db
+*.sqlite3
+
+# Logs
+*.log
+
+# NLTK data
+nltk_data/
+
+# Model cache
+.cache/
+models/
+sentence_transformers/
+# API keys and secrets
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Temporary and personal data
+__pycache__/
+*.log
+
+# Unnecessary folder
+Program Files/
+
+# Nested environment files
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Python virtual environments
+**/venv/
+**/.venv/
+
+# Node dependencies and generated builds
+**/node_modules/
+**/dist/
+**/build/
+
+# Local evaluation data and generated reports
+backend/data/
+backend/output/
+
+# Temporary PowerPoint files
+~$*.pptx
+
+# Academic documents (not part of source-code upload)
+*.docx
+*.pptx
