@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 792.6920000000003 1158.2" width="792.6920000000003" height="1158.2" style="--bg:#18181B;--fg:#F4F4F5;--line:#71717A;--muted:#A1A1AA;--surface:#27272A;--border:#3F3F46;background:var(--bg)">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap');
+  text { font-family: 'Inter', system-ui, sans-serif; }
+  svg {
+    /* Derived from --bg and --fg (overridable via --line, --accent, etc.) */
+    --_text:          var(--fg);
+    --_text-sec:      var(--muted, color-mix(in srgb, var(--fg) 60%, var(--bg)));
+    --_text-muted:    var(--muted, color-mix(in srgb, var(--fg) 40%, var(--bg)));
+    --_text-faint:    color-mix(in srgb, var(--fg) 25%, var(--bg));
+    --_line:          var(--line, color-mix(in srgb, var(--fg) 50%, var(--bg)));
+    --_arrow:         var(--accent, color-mix(in srgb, var(--fg) 85%, var(--bg)));
+    --_node-fill:     var(--surface, color-mix(in srgb, var(--fg) 3%, var(--bg)));
+    --_node-stroke:   var(--border, color-mix(in srgb, var(--fg) 20%, var(--bg)));
+    --_group-fill:    var(--bg);
+    --_group-hdr:     color-mix(in srgb, var(--fg) 5%, var(--bg));
+    --_inner-stroke:  color-mix(in srgb, var(--fg) 12%, var(--bg));
+    --_key-badge:     color-mix(in srgb, var(--fg) 10%, var(--bg));
+  }
+</style>
+<defs>
+  <marker id="arrowhead" markerWidth="8" markerHeight="5" refX="7" refY="2.5" orient="auto">
+    <polygon points="0 0, 8 2.5, 0 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+  <marker id="arrowhead-start" markerWidth="8" markerHeight="5" refX="1" refY="2.5" orient="auto-start-reverse">
+    <polygon points="8 0, 0 2.5, 8 5" fill="var(--_arrow)" stroke="var(--_arrow)" stroke-width="0.75" stroke-linejoin="round" />
+  </marker>
+</defs>
+<g class="subgraph" data-id="MAS" data-label="1. Multi-Agent Orchestration (agents/multi_agent.py)">
+  <rect x="46.12725000000023" y="130.9" width="700.4374999999999" height="317.40000000000003" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="46.12725000000023" y="130.9" width="700.4374999999999" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="58.12725000000023" y="144.9" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">1. Multi-Agent Orchestration (agents/multi_agent.py)</text>
+</g>
+<g class="subgraph" data-id="DEC_PIPE" data-label="2. Explainability, Decision &amp; Roadmap Services">
+  <rect x="40" y="508.30000000000007" width="712.6920000000003" height="334.3" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="40" y="508.30000000000007" width="712.6920000000003" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="52" y="522.3000000000001" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">2. Explainability, Decision &amp; Roadmap Services</text>
+</g>
+<g class="subgraph" data-id="EXP" data-label="3. Presentation, Export &amp; Persistence">
+  <rect x="77.27250000000026" y="902.6" width="661.8589999999998" height="215.60000000000002" rx="0" ry="0" fill="var(--_group-fill)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <rect x="77.27250000000026" y="902.6" width="661.8589999999998" height="28" rx="0" ry="0" fill="var(--_group-hdr)" stroke="var(--_node-stroke)" stroke-width="1" />
+  <text x="89.27250000000026" y="916.6" font-size="12" font-weight="600" fill="var(--_text-sec)" dy="4.199999999999999">3. Presentation, Export &amp; Persistence</text>
+</g>
+<polyline class="edge" data-from="IN" data-to="NA" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="428.2345416666669,76.9 428.2345416666669,122.9 223.8922500000002,122.9 223.8922500000002,174.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="IN" data-to="FA" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="428.2345416666669,76.9 428.2345416666669,122.9 541.7067500000002,122.9 541.7067500000002,174.9" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="IN" data-to="SUP" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="428.2345416666669,76.9 428.2345416666669,122.9 474.4372500000002,122.9 474.4372500000002,378.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="NA" data-to="XAI" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="223.8922500000002,228.70000000000002 223.8922500000002,252.70000000000005 311.9198333333336,252.70000000000005 311.9198333333336,552.3000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="FA" data-to="XAI" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="541.7067500000002,228.70000000000002 541.7067500000002,240.70000000000005 482.4372500000002,240.70000000000005 482.4372500000002,552.3000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="ROAD" data-to="DASH" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="396.3460000000002,826.6 396.3460000000002,886.6 565.195,886.6 565.195,946.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="ROAD" data-to="PDF" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="396.3460000000002,826.6 396.3460000000002,886.6 227.49700000000024,886.6 227.49700000000024,946.6" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="NA" data-to="PA" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="223.8922500000002,228.70000000000002 223.8922500000002,252.70000000000005 322.3966666666668,252.70000000000005 322.3966666666668,276.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="FA" data-to="PA" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="541.7067500000002,228.70000000000002 541.7067500000002,240.70000000000005 427.52300000000014,240.70000000000005 427.52300000000014,276.70000000000005" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="NA" data-to="SUP" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="223.8922500000002,228.70000000000002 223.8922500000002,252.70000000000005 351.8735000000002,252.70000000000005 351.8735000000002,378.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="FA" data-to="SUP" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="541.7067500000002,228.70000000000002 541.7067500000002,240.70000000000005 597.0010000000001,240.70000000000005 597.0010000000001,378.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="PA" data-to="SUP" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="374.95983333333345,330.5 374.95983333333345,342.5 425.4117500000002,342.5 425.4117500000002,378.5" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="XAI" data-to="DEC" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="396.3460000000002,606.1000000000001 396.3460000000002,654.1000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="DEC" data-to="ROAD" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="396.3460000000002,724.8000000000001 396.3460000000002,772.8000000000001" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="DASH" data-to="REPO" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="565.195,1000.4 565.195,1012.4000000000001 279.3191666666669,1012.4000000000001 279.3191666666669,1048.4" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="PDF" data-to="REPO" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="227.49700000000024,1000.4 227.49700000000024,1024.4 186.29583333333358,1024.4 186.29583333333358,1048.4" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="DASH" data-to="UI" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="565.195,1000.4 565.195,1012.4000000000001 615.5351666666668,1012.4000000000001 615.5351666666668,1048.4" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<polyline class="edge" data-from="PDF" data-to="UI" data-style="solid" data-arrow-start="false" data-arrow-end="true" points="227.49700000000024,1000.4 227.49700000000024,1024.4 507.9388333333335,1024.4 507.9388333333335,1048.4" fill="none" stroke="var(--_line)" stroke-width="1" marker-end="url(#arrowhead)" />
+<g class="node" data-id="IN" data-label="Inputs: ResearchEvidence + RagResult + Member 1 originality_score" data-shape="rectangle">
+  <rect x="208.67154166666705" y="40" width="439.12599999999975" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="428.2345416666669" y="58.45" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">Inputs: ResearchEvidence + RagResult + Member 1 originality_score</text>
+</g>
+<g class="node" data-id="NA" data-label="Novelty Agent
+Computes NoveltyResult &amp; Feature Comparisons" data-shape="rectangle">
+  <rect x="62.12725000000023" y="174.9" width="323.5299999999999" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="223.8922500000002" y="201.8" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="223.8922500000002" dy="-3.9000000000000012">Novelty Agent</tspan><tspan x="223.8922500000002" dy="16.900000000000002">Computes NoveltyResult &amp; Feature Comparisons</tspan></text>
+</g>
+<g class="node" data-id="FA" data-label="Feasibility Agent
+Computes Weighted FeasibilityResult" data-shape="rectangle">
+  <rect x="413.6572500000002" y="174.9" width="256.09899999999993" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="541.7067500000002" y="201.8" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="541.7067500000002" dy="-3.9000000000000012">Feasibility Agent</tspan><tspan x="541.7067500000002" dy="16.900000000000002">Computes Weighted FeasibilityResult</tspan></text>
+</g>
+<g class="node" data-id="PA" data-label="Planning Agent
+Prepares Technology &amp; Score Planning Signal" data-shape="rectangle">
+  <rect x="217.2703333333335" y="276.70000000000005" width="315.37899999999996" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="374.95983333333345" y="303.6" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="374.95983333333345" dy="-3.9000000000000012">Planning Agent</tspan><tspan x="374.95983333333345" dy="16.900000000000002">Prepares Technology &amp; Score Planning Signal</tspan></text>
+</g>
+<g class="node" data-id="SUP" data-label="Supervisor Agent
+Aggregates AgentResults + RAG Mode Metadata (No Final Decision Override)" data-shape="rectangle">
+  <rect x="229.30975000000026" y="378.5" width="490.2549999999998" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="474.4372500000002" y="405.4" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="474.4372500000002" dy="-3.9000000000000012">Supervisor Agent</tspan><tspan x="474.4372500000002" dy="16.900000000000002">Aggregates AgentResults + RAG Mode Metadata (No Final Decision Override)</tspan></text>
+</g>
+<g class="node" data-id="XAI" data-label="ExplainabilityService (explainability.py)
+ScoreExplanation Cards: Why, Positive, Negative, Evidence &amp; Unknown Factors" data-shape="rectangle">
+  <rect x="143.06750000000028" y="552.3000000000001" width="506.55699999999985" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="396.34600000000023" y="579.2" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="396.34600000000023" dy="-3.9000000000000012">ExplainabilityService (explainability.py)</tspan><tspan x="396.34600000000023" dy="16.900000000000002">ScoreExplanation Cards: Why, Positive, Negative, Evidence &amp; Unknown Factors</tspan></text>
+</g>
+<g class="node" data-id="DEC" data-label="DecisionService (decision_service.py)
+Thresholds: PROCEED (both 70+) | RECONSIDER (either below 40 or None) | PROCEED WITH MODIFICATIONS
+Overall Score = Mean(Originality, Novelty, Feasibility)" data-shape="rectangle">
+  <rect x="56" y="654.1000000000001" width="680.6920000000003" height="70.7" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="396.3460000000002" y="689.4500000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="396.3460000000002" dy="-12.350000000000001">DecisionService (decision_service.py)</tspan><tspan x="396.3460000000002" dy="16.900000000000002">Thresholds: PROCEED (both 70+) | RECONSIDER (either below 40 or None) | PROCEED WITH MODIFICATIONS</tspan><tspan x="396.3460000000002" dy="16.900000000000002">Overall Score = Mean(Originality, Novelty, Feasibility)</tspan></text>
+</g>
+<g class="node" data-id="ROAD" data-label="RoadmapService (roadmap_service.py)
+6 Dependency-Ordered Phases (Requirements -&gt; Discovery -&gt; Core -&gt; Integration -&gt; Testing -&gt; Delivery)" data-shape="rectangle">
+  <rect x="72.67250000000018" y="772.8000000000001" width="647.347" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="396.3460000000002" y="799.7" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="396.3460000000002" dy="-3.9000000000000012">RoadmapService (roadmap_service.py)</tspan><tspan x="396.3460000000002" dy="16.900000000000002">6 Dependency-Ordered Phases (Requirements -&gt; Discovery -&gt; Core -&gt; Integration -&gt; Testing -&gt; Delivery)</tspan></text>
+</g>
+<g class="node" data-id="DASH" data-label="DashboardService (dashboard_service.py)
+Standalone HTML Dashboard" data-shape="rectangle">
+  <rect x="414.1745000000001" y="946.6" width="302.041" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="565.195" y="973.5" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="565.195" dy="-3.9000000000000012">DashboardService (dashboard_service.py)</tspan><tspan x="565.195" dy="16.900000000000002">Standalone HTML Dashboard</tspan></text>
+</g>
+<g class="node" data-id="PDF" data-label="ReportService (report_service.py)
+Multi-Page ReportLab PDF Report" data-shape="rectangle">
+  <rect x="103.89350000000024" y="946.6" width="247.20699999999997" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="227.49700000000024" y="973.5" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="227.49700000000024" dy="-3.9000000000000012">ReportService (report_service.py)</tspan><tspan x="227.49700000000024" dy="16.900000000000002">Multi-Page ReportLab PDF Report</tspan></text>
+</g>
+<g class="node" data-id="REPO" data-label="ProjectRepository (db/repository.py)
+PostgreSQL + pgvector / JSON Fallback" data-shape="rectangle">
+  <rect x="93.27250000000026" y="1048.4" width="279.06999999999994" height="53.800000000000004" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="232.80750000000023" y="1075.3000000000002" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)"><tspan x="232.80750000000023" dy="-3.9000000000000012">ProjectRepository (db/repository.py)</tspan><tspan x="232.80750000000023" dy="16.900000000000002">PostgreSQL + pgvector / JSON Fallback</tspan></text>
+</g>
+<g class="node" data-id="UI" data-label="FastAPI AnalysisResponse -&gt; React Dashboard" data-shape="rectangle">
+  <rect x="400.3425000000002" y="1048.4" width="322.7889999999999" height="36.900000000000006" rx="0" ry="0" fill="var(--_node-fill)" stroke="var(--_node-stroke)" stroke-width="0.75" />
+  <text x="561.7370000000001" y="1066.8500000000001" text-anchor="middle" font-size="13" font-weight="500" fill="var(--_text)" dy="4.55">FastAPI AnalysisResponse -&gt; React Dashboard</text>
+</g>
+</svg>

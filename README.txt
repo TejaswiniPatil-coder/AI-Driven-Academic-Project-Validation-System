@@ -99,3 +99,20 @@ Running All Tests
    cd frontend
    npm run lint
    npm run build
+
+
+Enhancements (Supervisor Additions)
+----------------------------------
+5. Enhancement Unit & API Tests:
+   cd backend
+   .\venv\Scripts\python.exe -m unittest test_enhancements.py -v
+
+New Capabilities & API Endpoints:
+1. Role-Based Project Recommendations (`user_category`: `researcher`, `final_year_student`, `first_year_student`):
+   - Integrated into `POST /api/projects`, `POST /api/analysis/full/{project_id}`, and standalone `POST /api/analysis/role-recommend`.
+   - Produces role-specific literature gap analysis (Researcher), capstone complexity/novelty balance (Final-Year Student), and beginner-friendly tech simplifications/MVP scope (First-Year Student).
+2. Industry Project Novelty Enhancement (`POST /api/analysis/industry`):
+   - Evaluates industry domain, incumbent solution, constraints, and stack through real Member 1 retrieval + Member 2 scoring + domain-specific innovation catalog (Healthcare, FinTech, Agriculture, Cybersecurity, EdTech, Manufacturing, E-Commerce).
+   - Separates what already exists in industry, current limitations, missing capabilities, proposed evidence-checked innovations, and technical feasibility.
+3. Three-Project Comparison & Best Project Recommendation (`POST /api/analysis/compare`):
+   - Independently runs Member 1 + Member 2 pipelines on 3 submitted project ideas and ranks them 1st/2nd/3rd using configurable, role-aware weights across Originality, Novelty, Research Gap, Feasibility, Complexity Manageability, Impact, and Role Suitability (never selecting by originality alone).

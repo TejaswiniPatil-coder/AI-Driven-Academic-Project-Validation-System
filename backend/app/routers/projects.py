@@ -76,6 +76,7 @@ async def create_project(project: ProjectCreate):
         "application_area": project.application_area,
         "keywords": project.keywords,
         "abstract": project.abstract,
+        "user_category": project.user_category or "final_year_student",
         # Fields populated by understanding pipeline
         "domain": None,
         "extracted_keywords": None,

@@ -101,8 +101,33 @@ export async function runFullAnalysis(projectId, options = {}) {
     max_academic_results: options.max_academic_results || 8,
     max_github_results: options.max_github_results || 8,
     top_k: options.top_k || 10,
+    ...(options.user_category ? { user_category: options.user_category } : {}),
   };
   return safeFetch(`/analysis/full/${projectId}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function runRoleRecommendation(payload) {
+  return safeFetch("/analysis/role-recommend", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function runIndustryAnalysis(payload) {
+  return safeFetch("/analysis/industry", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function runThreeProjectComparison(payload) {
+  return safeFetch("/analysis/compare", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),

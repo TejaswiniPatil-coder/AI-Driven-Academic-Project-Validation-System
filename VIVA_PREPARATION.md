@@ -112,3 +112,16 @@ $$\text{Originality Score} = 1.0 - \text{Overlap Score}$$
    * **Show Papers:** Point out top similar papers with similarity progress bars and DOI links.
    * **Show GitHub Repos:** Point out the top open-source repos with star counts (e.g. `deep-learning-for-image-processing` with 26,000+ stars).
    * **Click "Print Report":** Show the clean printable evaluation summary.
+
+
+---
+
+### 6. Supervisor-Requested Enhancements (Viva Talking Points)
+
+1. **Role-Based Project Recommendations (`POST /api/analysis/role-recommend` & `user_category`):**
+   * Supports **Researcher** (focuses on research gaps, open-source reproducibility holes, ablation directions), **Final-Year Engineering Student** (balances semester feasibility vs capstone novelty, flags integration sprawl), and **First-Year Engineering Student** (explains concepts in plain English and swaps advanced frameworks like PyTorch/Solidity/IPFS for achievable beginner alternatives like scikit-learn or local SQLite prototypes).
+2. **Industry Project Novelty Enhancement (`POST /api/analysis/industry`):**
+   * Accepts company/industry domain, current incumbent solution, and SLA/compliance requirements alongside the proposal.
+   * Cross-checks real Semantic Scholar/OpenAlex/GitHub evidence so it **never** labels already-overlapping technologies as novel, clearly distinguishing existing industry baselines, current limitations, missing capabilities, and domain-tailored innovative additions (e.g., HL7 FHIR & XAI overlays for Healthcare vs concept-drift & adverse-action reason codes for FinTech).
+3. **Three-Project Comparison & Weighted Ranking (`POST /api/analysis/compare`):**
+   * Independently evaluates 3 project ideas through the unified Member 1 + Member 2 pipeline and ranks them 1st, 2nd, and 3rd using transparent role-dependent weights across Originality, Novelty, Research Gap, Technical Feasibility, Complexity Manageability, Impact, and Role Suitability — explicitly avoiding blind selection by highest originality alone.

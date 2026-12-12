@@ -5,6 +5,9 @@ import {
   understandProject,
   generateProjectEmbedding,
   runFullAnalysis,
+  runRoleRecommendation,
+  runIndustryAnalysis,
+  runThreeProjectComparison,
   fetchEvidencePackage,
   fetchAnalysisHistory,
   fetchSavedAnalysis,
@@ -14,9 +17,82 @@ import {
 } from "./api";
 import { DEMO_PRESETS } from "./presets";
 
+const USER_ROLES = [
+  {
+    id: "researcher",
+    icon: "🧪",
+    label: "Researcher",
+    desc: "Literature gaps, research directions & publication contributions",
+  },
+  {
+    id: "final_year_student",
+    icon: "🎓",
+    label: "Final-Year Student",
+    desc: "Capstone feasibility vs novelty, system depth & advanced features",
+  },
+  {
+    id: "first_year_student",
+    icon: "📘",
+    label: "First-Year Student",
+    desc: "Beginner-friendly scope, plain concepts & achievable MVP",
+  },
+];
+
+const INDUSTRY_PRESETS = [
+  {
+    id: "healthcare_ehr",
+    label: "🏥 Healthcare EHR & Diagnostics",
+    industry_domain: "Healthcare",
+    title: "Hospital Patient Consent & Medical Record Triage Automation Platform",
+    description:
+      "Design an automated clinical patient record triage and consent sharing system across hospital departments to reduce diagnosis turnaround and manual fax/portal delays.",
+    problem_statement:
+      "Existing hospital EHR systems remain isolated data silos with slow manual patient record transfers, opaque triage prioritization, and frequent audit compliance friction.",
+    current_solution:
+      "Legacy relational hospital database with role-static portal logins and manual PDF clinical summaries.",
+    industry_requirements:
+      "HIPAA-aligned patient consent audit trail, clinician-interpretable predictions, interoperability with existing HL7/FHIR hospital records, low-latency triage alerts.",
+    technologies: "Python, FastAPI, PostgreSQL, React, Docker",
+    dataset: "De-identified clinical encounter summaries & FHIR JSON schemas",
+    expected_outcome: "Auditable clinic workflow reducing manual triage review latency",
+  },
+  {
+    id: "fintech_fraud",
+    label: "💳 FinTech Real-Time Payment Risk",
+    industry_domain: "FinTech",
+    title: "Adaptive Merchant Payment Risk Scoring & Audit Compliance Service",
+    description:
+      "Build an adaptive merchant transaction risk scoring service capable of handling seasonal spending shifts while generating regulator-ready reason codes for blocked transactions.",
+    problem_statement:
+      "Rule-based payment fraud gateways generate excessive false declines during holiday spikes and fail to give compliance auditors transparent explanations for flagged accounts.",
+    current_solution:
+      "Static threshold rules engine in SQL plus nightly batch anomaly scripts with manual analyst queue.",
+    industry_requirements:
+      "Sub-100ms scoring SLA, concept drift tolerance, explainable adverse-action reason codes, multi-account collusion detection.",
+    technologies: "Python, FastAPI, Scikit-learn, Redis, PostgreSQL",
+    dataset: "Anonymized card-not-present transaction event streams",
+    expected_outcome: "Audit-ready scoring microservice lowering false-positive merchant blocks",
+  },
+];
+
+function createCompareIdeaFromPreset(preset) {
+  return {
+    title: preset.title || "",
+    application_area: preset.application_area || "",
+    problem_statement: preset.problem_statement || "",
+    objectives: preset.objectives || "",
+    methodology: preset.methodology || "",
+    technologies: preset.technologies || "",
+    dataset: preset.dataset || "",
+    expected_outcome: preset.expected_outcome || "",
+  };
+}
+
 export default function App() {
   const [isBackendOnline, setIsBackendOnline] = useState(false);
   const [systemStatus, setSystemStatus] = useState(null);
+  const [activeMode, setActiveMode] = useState("validation");
+  const [userCategory, setUserCategory] = useState("final_year_student");
   const [activePreset, setActivePreset] = useState("crop_disease");
   const [historyItems, setHistoryItems] = useState([]);
 
@@ -41,6 +117,33 @@ export default function App() {
   const [analysisResult, setAnalysisResult] = useState(null);
   const [evidencePackage, setEvidencePackage] = useState(null);
   const [showRawEvidence, setShowRawEvidence] = useState(false);
+  const [isSwitchingRole, setIsSwitchingRole] = useState(false);
+
+  // Industry Novelty Enhancement State
+  const [industryForm, setIndustryForm] = useState({
+    industry_domain: INDUSTRY_PRESETS[0].industry_domain,
+    title: INDUSTRY_PRESETS[0].title,
+    description: INDUSTRY_PRESETS[0].description,
+    problem_statement: INDUSTRY_PRESETS[0].problem_statement,
+    current_solution: INDUSTRY_PRESETS[0].current_solution,
+    industry_requirements: INDUSTRY_PRESETS[0].industry_requirements,
+    technologies: INDUSTRY_PRESETS[0].technologies,
+    dataset: INDUSTRY_PRESETS[0].dataset,
+    expected_outcome: INDUSTRY_PRESETS[0].expected_outcome,
+  });
+  const [isIndustryLoading, setIsIndustryLoading] = useState(false);
+  const [industryError, setIndustryError] = useState("");
+  const [industryResult, setIndustryResult] = useState(null);
+
+  // Three-Project Comparison State
+  const [compareIdeas, setCompareIdeas] = useState(() => [
+    createCompareIdeaFromPreset(DEMO_PRESETS[0]),
+    createCompareIdeaFromPreset(DEMO_PRESETS[1] || DEMO_PRESETS[0]),
+    createCompareIdeaFromPreset(DEMO_PRESETS[2] || DEMO_PRESETS[0]),
+  ]);
+  const [isCompareLoading, setIsCompareLoading] = useState(false);
+  const [compareError, setCompareError] = useState("");
+  const [compareResult, setCompareResult] = useState(null);
 
   const pipelineSteps = [
     "Submitting & Validating Proposal",
@@ -143,8 +246,114 @@ export default function App() {
       ]);
       setAnalysisResult(saved);
       setEvidencePackage(ev);
+      if (saved?.user_category) {
+        setUserCategory(saved.user_category);
+      }
+      setActiveMode("validation");
     } catch (err) {
       setErrorMsg(err.message || "Could not load saved analysis.");
+    }
+  }
+
+  async function handleRoleSwitchOnResult(nextRole) {
+    setUserCategory(nextRole);
+    if (!analysisResult?.project_id) return;
+    setIsSwitchingRole(true);
+    try {
+      const res = await runRoleRecommendation({
+        project_id: analysisResult.project_id,
+        user_category: nextRole,
+      });
+      if (res?.analysis) {
+        setAnalysisResult(res.analysis);
+      } else if (res?.role_recommendations) {
+        setAnalysisResult((prev) =>
+          prev ? { ...prev, user_category: nextRole, role_recommendations: res.role_recommendations } : prev
+        );
+      }
+    } catch (err) {
+      setErrorMsg(err.message || "Could not update role-specific recommendations.");
+    } finally {
+      setIsSwitchingRole(false);
+    }
+  }
+
+  async function handleRunIndustryAnalysis(e) {
+    e.preventDefault();
+    if (!industryForm.industry_domain || !industryForm.title || !industryForm.description) {
+      setIndustryError("Please enter Industry Domain, Project Title, and Project Description.");
+      return;
+    }
+    setIsIndustryLoading(true);
+    setIndustryError("");
+    setIndustryResult(null);
+    try {
+      const res = await runIndustryAnalysis({
+        ...industryForm,
+        user_category: userCategory,
+        max_academic_results: 8,
+        max_github_results: 8,
+        top_k: 8,
+      });
+      setIndustryResult(res);
+      fetchAnalysisHistory()
+        .then((hist) => {
+          if (Array.isArray(hist?.analyses)) {
+            setHistoryItems(hist.analyses.slice(0, 6));
+          }
+        })
+        .catch(() => null);
+    } catch (err) {
+      setIndustryError(err.message || "Industry novelty analysis failed.");
+    } finally {
+      setIsIndustryLoading(false);
+    }
+  }
+
+  async function handleRunThreeComparison(e) {
+    e.preventDefault();
+    for (let i = 0; i < compareIdeas.length; i += 1) {
+      const idea = compareIdeas[i];
+      if (!idea.title || idea.title.trim().length < 5 || !idea.problem_statement || idea.problem_statement.trim().length < 15) {
+        setCompareError(`Project Idea ${i + 1} needs a title (min 5 chars) and problem description (min 15 chars).`);
+        return;
+      }
+    }
+    setIsCompareLoading(true);
+    setCompareError("");
+    setCompareResult(null);
+    try {
+      const payload = {
+        user_category: userCategory,
+        projects: compareIdeas.map((idea) => ({
+          title: idea.title.trim(),
+          description: `${idea.problem_statement.trim()} ${idea.objectives || ""}`.trim(),
+          problem_statement: idea.problem_statement.trim(),
+          objectives: idea.objectives || undefined,
+          methodology: idea.methodology || undefined,
+          technologies: idea.technologies || undefined,
+          dataset: idea.dataset || undefined,
+          expected_outcome: idea.expected_outcome || undefined,
+          application_area: idea.application_area || undefined,
+          user_category: userCategory,
+        })),
+        max_academic_results: 6,
+        max_github_results: 6,
+        top_k: 6,
+      };
+      const res = await runThreeProjectComparison(payload);
+      setCompareResult(res);
+      fetchAnalysisHistory()
+        .then((hist) => {
+          if (Array.isArray(hist?.analyses)) {
+            setHistoryItems(hist.analyses.slice(0, 6));
+          }
+        })
+        .catch(() => null);
+    } catch (err) {
+      setCompareError(err.message || "Three-project comparison failed.");
+    } finally {
+      setIsCompareLoading(false);
     }
   }
 
@@ -178,6 +387,7 @@ export default function App() {
         expected_outcome: formData.expected_outcome || undefined,
         keywords: formData.keywords,
         application_area: formData.application_area,
+        user_category: userCategory,
       });
       const projectId = project.id;
 
@@ -199,6 +409,7 @@ export default function App() {
         max_academic_results: 8,
         max_github_results: 8,
         top_k: 8,
+        user_category: userCategory,
       });
 
       clearInterval(stepTimer);
@@ -335,6 +546,33 @@ export default function App() {
         </div>
       </header>
 
+      {/* Primary Workspace Mode Switcher */}
+      <div className="mode-tabs-bar">
+        <button
+          type="button"
+          className={`mode-tab-btn ${activeMode === "validation" ? "active" : ""}`}
+          onClick={() => setActiveMode("validation")}
+        >
+          <span>🔬</span> Role-Based Project Validation
+        </button>
+        <button
+          type="button"
+          className={`mode-tab-btn ${activeMode === "industry" ? "active" : ""}`}
+          onClick={() => setActiveMode("industry")}
+        >
+          <span>🏭</span> Industry Novelty Enhancement
+        </button>
+        <button
+          type="button"
+          className={`mode-tab-btn ${activeMode === "comparison" ? "active" : ""}`}
+          onClick={() => setActiveMode("comparison")}
+        >
+          <span>⚖️</span> Compare 3 Project Ideas
+        </button>
+      </div>
+
+      {activeMode === "validation" && (
+        <>
       {/* Preset Selector Card */}
       <div className="presets-card">
         <div className="presets-header">
@@ -384,6 +622,26 @@ export default function App() {
       {/* Proposal Submission Form */}
       <form className="form-card" onSubmit={handleRunValidation}>
         <div className="form-grid">
+          <div className="form-group col-span-2">
+            <label className="form-label">
+              User Category
+              <span className="label-hint">Tailors gaps, technical depth, and recommendations to your role</span>
+            </label>
+            <div className="role-selector-grid">
+              {USER_ROLES.map((role) => (
+                <button
+                  key={role.id}
+                  type="button"
+                  className={`role-pill-card ${userCategory === role.id ? "active" : ""}`}
+                  onClick={() => setUserCategory(role.id)}
+                >
+                  <span className="role-pill-title">{role.icon} {role.label}</span>
+                  <span className="role-pill-desc">{role.desc}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="form-group col-span-2">
             <label className="form-label">
               Project Title
@@ -714,6 +972,88 @@ export default function App() {
               </div>
             </div>
           </div>
+
+          {/* Role-Tailored Project Recommendations Card */}
+          {analysisResult.role_recommendations && (
+            <div className="section-card" style={{ marginBottom: "24px" }}>
+              <div className="section-header" style={{ flexWrap: "wrap", gap: "10px" }}>
+                <h3 className="section-title">
+                  <span>🎯</span> Role-Specific Guidance ({analysisResult.role_recommendations.role_label})
+                </h3>
+                <div style={{ display: "flex", gap: "6px", flexWrap: "wrap", alignItems: "center" }}>
+                  {USER_ROLES.map((role) => (
+                    <button
+                      key={role.id}
+                      type="button"
+                      disabled={isSwitchingRole}
+                      className={`preset-btn ${(analysisResult.user_category || userCategory) === role.id ? "active" : ""}`}
+                      style={{ padding: "4px 10px", fontSize: "0.75rem" }}
+                      onClick={() => handleRoleSwitchOnResult(role.id)}
+                    >
+                      {role.icon} {role.label}
+                    </button>
+                  ))}
+                  <span className="badge-tag badge-high">
+                    {isSwitchingRole ? "Updating..." : analysisResult.role_recommendations.suitability_verdict}
+                  </span>
+                </div>
+              </div>
+
+              <div className="rag-box" style={{ marginBottom: "14px" }}>
+                {analysisResult.role_recommendations.summary}
+              </div>
+
+              <div className="xai-grid">
+                <div className="xai-card">
+                  <div className="xai-subhead">Role-Specific Insights & Reference Literature</div>
+                  <ul className="reasons-list">
+                    {(analysisResult.role_recommendations.key_insights || []).map((ins, idx) => (
+                      <li key={idx}>{ins}</li>
+                    ))}
+                  </ul>
+                  {analysisResult.role_recommendations.existing_reference_summary?.length > 0 && (
+                    <>
+                      <div className="xai-subhead">Related References for Your Role</div>
+                      <ul className="reasons-list">
+                        {analysisResult.role_recommendations.existing_reference_summary.map((ref, idx) => (
+                          <li key={idx}>{ref}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
+
+                <div className="xai-card">
+                  <div className="xai-subhead">Actionable Recommendations</div>
+                  <ul className="reasons-list">
+                    {(analysisResult.role_recommendations.actionable_recommendations || []).map((rec, idx) => (
+                      <li key={idx}>{rec}</li>
+                    ))}
+                  </ul>
+                  {analysisResult.role_recommendations.recommended_tech_adjustments?.length > 0 && (
+                    <>
+                      <div className="xai-subhead">Suggested Stack Scope</div>
+                      <div className="pill-group">
+                        {analysisResult.role_recommendations.recommended_tech_adjustments.map((t, idx) => (
+                          <span key={idx} className="pill">{t}</span>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  {analysisResult.role_recommendations.future_scope?.length > 0 && (
+                    <>
+                      <div className="xai-subhead">Future Scope</div>
+                      <ul className="reasons-list">
+                        {analysisResult.role_recommendations.future_scope.map((fs, idx) => (
+                          <li key={idx}>{fs}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* Key Analytical Findings (Originality Reasons + Component Weights) */}
           {((analysisResult.reasons && analysisResult.reasons.length > 0) || analysisResult.originality_components) && (
@@ -1255,6 +1595,533 @@ export default function App() {
               <pre style={{ fontSize: "0.75rem", fontFamily: "var(--font-mono)", color: "#94a3b8" }}>
                 {JSON.stringify(evidencePackage, null, 2)}
               </pre>
+            </div>
+          )}
+        </div>
+      )}
+        </>
+      )}
+
+      {/* MODE 2: INDUSTRY PROJECT NOVELTY ENHANCEMENT */}
+      {activeMode === "industry" && (
+        <div>
+          <div className="presets-card">
+            <div className="presets-header">
+              <span className="presets-title">🏭 Industry Domain Presets</span>
+            </div>
+            <div className="preset-buttons">
+              {INDUSTRY_PRESETS.map((preset) => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className="preset-btn"
+                  onClick={() => {
+                    setIndustryForm({
+                      industry_domain: preset.industry_domain,
+                      title: preset.title,
+                      description: preset.description,
+                      problem_statement: preset.problem_statement,
+                      current_solution: preset.current_solution,
+                      industry_requirements: preset.industry_requirements,
+                      technologies: preset.technologies,
+                      dataset: preset.dataset,
+                      expected_outcome: preset.expected_outcome,
+                    });
+                    setIndustryResult(null);
+                    setIndustryError("");
+                  }}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <form className="form-card" onSubmit={handleRunIndustryAnalysis}>
+            <div className="form-grid">
+              <div className="form-group">
+                <label className="form-label">
+                  Industry / Company Domain
+                  <span className="label-hint">e.g. Healthcare, FinTech, Agriculture, Cybersecurity</span>
+                </label>
+                <input
+                  type="text"
+                  className="form-input"
+                  value={industryForm.industry_domain}
+                  onChange={(e) => setIndustryForm({ ...industryForm, industry_domain: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">
+                  Technologies Currently Used
+                  <span className="label-hint">Comma-separated current/planned stack</span>
+                </label>
+                <input
+                  type="text"
+                  className="form-input"
+                  value={industryForm.technologies}
+                  onChange={(e) => setIndustryForm({ ...industryForm, technologies: e.target.value })}
+                />
+              </div>
+
+              <div className="form-group col-span-2">
+                <label className="form-label">Project Title</label>
+                <input
+                  type="text"
+                  className="form-input"
+                  value={industryForm.title}
+                  onChange={(e) => setIndustryForm({ ...industryForm, title: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div className="form-group col-span-2">
+                <label className="form-label">Project Description</label>
+                <textarea
+                  className="form-textarea"
+                  value={industryForm.description}
+                  onChange={(e) => setIndustryForm({ ...industryForm, description: e.target.value })}
+                  required
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Existing Problem Statement</label>
+                <textarea
+                  className="form-textarea"
+                  value={industryForm.problem_statement}
+                  onChange={(e) => setIndustryForm({ ...industryForm, problem_statement: e.target.value })}
+                />
+              </div>
+
+              <div className="form-group">
+                <label className="form-label">Current Solution / Incumbent System</label>
+                <textarea
+                  className="form-textarea"
+                  value={industryForm.current_solution}
+                  onChange={(e) => setIndustryForm({ ...industryForm, current_solution: e.target.value })}
+                />
+              </div>
+
+              <div className="form-group col-span-2">
+                <label className="form-label">Industry Requirements & Constraints</label>
+                <textarea
+                  className="form-textarea"
+                  value={industryForm.industry_requirements}
+                  onChange={(e) => setIndustryForm({ ...industryForm, industry_requirements: e.target.value })}
+                />
+              </div>
+            </div>
+
+            {industryError && (
+              <div style={{ marginTop: "14px", padding: "12px", background: "rgba(244, 63, 94, 0.15)", border: "1px solid rgba(244, 63, 94, 0.3)", borderRadius: "8px", color: "#fb7185", fontSize: "0.85rem" }}>
+                ⚠️ {industryError}
+              </div>
+            )}
+
+            <button type="submit" className="btn-submit" disabled={isIndustryLoading}>
+              {isIndustryLoading
+                ? "⚙️ Running Research Retrieval & Industry Novelty Analysis..."
+                : "🏭 Analyze Industry Project & Recommend Novel Additions"}
+            </button>
+          </form>
+
+          {industryResult?.industry_novelty && (
+            <div className="results-section">
+              <div className="results-header-bar">
+                <div>
+                  <h2 className="results-title">
+                    Industry Novelty Enhancement — {industryResult.industry_novelty.industry_domain}
+                  </h2>
+                  <p style={{ fontSize: "0.85rem", color: "var(--text-muted)" }}>
+                    Originality: <strong>{industryResult.industry_novelty.feasibility_breakdown?.originality_score}/100</strong> ·
+                    Novelty: <strong>{industryResult.industry_novelty.feasibility_breakdown?.novelty_score}/100</strong> ·
+                    Feasibility: <strong>{industryResult.industry_novelty.feasibility_breakdown?.overall_feasibility_score}/100</strong> ·
+                    Decision: <strong>{industryResult.industry_novelty.feasibility_breakdown?.decision}</strong>
+                  </p>
+                </div>
+                <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
+                  {industryResult.analysis?.has_pdf_report && (
+                    <a href={getPdfReportUrl(industryResult.project_id)} target="_blank" rel="noreferrer" className="btn-pdf-download">
+                      📄 Download PDF
+                    </a>
+                  )}
+                  {industryResult.analysis?.has_html_dashboard && (
+                    <a href={getHtmlDashboardUrl(industryResult.project_id)} target="_blank" rel="noreferrer" className="btn-print" style={{ textDecoration: "none" }}>
+                      🌐 HTML Summary
+                    </a>
+                  )}
+                </div>
+              </div>
+
+              <div className="xai-grid" style={{ marginBottom: "22px" }}>
+                <div className="xai-card">
+                  <div className="xai-subhead">What Is Already Available in Industry</div>
+                  <ul className="reasons-list">
+                    {(industryResult.industry_novelty.existing_in_industry || []).map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                  <div className="xai-subhead">Verified Overlapping Features</div>
+                  <ul className="reasons-list">
+                    {(industryResult.industry_novelty.existing_features || []).slice(0, 6).map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="xai-card">
+                  <div className="xai-subhead">Current Limitations & Pain Points</div>
+                  <ul className="reasons-list">
+                    {(industryResult.industry_novelty.current_limitations || []).map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                  <div className="xai-subhead">Missing Capabilities Relative to Requirements</div>
+                  <ul className="reasons-list">
+                    {(industryResult.industry_novelty.missing_capabilities || []).map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+
+              <div className="section-card" style={{ marginBottom: "22px" }}>
+                <div className="section-header">
+                  <h3 className="section-title">
+                    <span>💡</span> Proposed Domain-Specific Innovative Features
+                  </h3>
+                  <span className="badge-tag badge-high">
+                    Mode: {industryResult.industry_novelty.generation_mode === "llm" ? "LLM Grounded" : "Deterministic Grounded"}
+                  </span>
+                </div>
+                <div className="xai-grid">
+                  {(industryResult.industry_novelty.proposed_innovative_features || []).map((feat, idx) => (
+                    <div key={idx} className="innovation-card">
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "8px" }}>
+                        <strong style={{ color: "#ffffff", fontSize: "0.92rem" }}>{feat.feature}</strong>
+                        <span className="badge-tag">Complexity: {feat.feasibility_complexity}</span>
+                      </div>
+                      <p style={{ fontSize: "0.82rem", color: "#cbd5e1", lineHeight: 1.5 }}>
+                        <strong>Improvement Impact:</strong> {feat.improvement_impact}
+                      </p>
+                      <p style={{ fontSize: "0.8rem", color: "#94a3b8", lineHeight: 1.45 }}>
+                        <strong>Why This Creates Novelty:</strong> {feat.novelty_justification}
+                      </p>
+                      <p style={{ fontSize: "0.76rem", color: "#34d399" }}>
+                        <strong>Evidence Check:</strong> {feat.evidence_basis}
+                      </p>
+                      <div className="pill-group">
+                        {(feat.supporting_technologies || []).map((t, tIdx) => (
+                          <span key={tIdx} className="pill">{t}</span>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="xai-grid">
+                <div className="xai-card">
+                  <div className="xai-subhead">Evidence Supporting Suggested Novelty</div>
+                  <p style={{ fontSize: "0.84rem", color: "#e2e8f0", lineHeight: 1.55 }}>
+                    {industryResult.industry_novelty.novelty_justification}
+                  </p>
+                </div>
+                <div className="xai-card">
+                  <div className="xai-subhead">Technical Feasibility & Implementation Complexity</div>
+                  <p style={{ fontSize: "0.84rem", color: "#e2e8f0", lineHeight: 1.55 }}>
+                    {industryResult.industry_novelty.technical_feasibility_summary}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* MODE 3: COMPARE THREE PROJECT IDEAS */}
+      {activeMode === "comparison" && (
+        <div>
+          <form className="form-card" onSubmit={handleRunThreeComparison}>
+            <div style={{ marginBottom: "16px" }}>
+              <label className="form-label">
+                User Category for Ranking Suitability
+                <span className="label-hint">Comparison weights adapt automatically to your role</span>
+              </label>
+              <div className="role-selector-grid">
+                {USER_ROLES.map((role) => (
+                  <button
+                    key={role.id}
+                    type="button"
+                    className={`role-pill-card ${userCategory === role.id ? "active" : ""}`}
+                    onClick={() => setUserCategory(role.id)}
+                  >
+                    <span className="role-pill-title">{role.icon} {role.label}</span>
+                    <span className="role-pill-desc">{role.desc}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="compare-cards-grid">
+              {compareIdeas.map((idea, idx) => (
+                <div key={idx} className="compare-idea-box">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <strong style={{ color: "#ffffff", fontSize: "0.92rem" }}>Project Idea {idx + 1}</strong>
+                    <select
+                      className="form-input"
+                      style={{ width: "auto", padding: "4px 8px", fontSize: "0.75rem" }}
+                      value=""
+                      onChange={(e) => {
+                        const found = DEMO_PRESETS.find((p) => p.id === e.target.value);
+                        if (found) {
+                          const next = [...compareIdeas];
+                          next[idx] = createCompareIdeaFromPreset(found);
+                          setCompareIdeas(next);
+                        }
+                      }}
+                    >
+                      <option value="">Load Preset...</option>
+                      {DEMO_PRESETS.map((p) => (
+                        <option key={p.id} value={p.id}>{p.label}</option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="Project Title (min 5 chars)"
+                    value={idea.title}
+                    onChange={(e) => {
+                      const next = [...compareIdeas];
+                      next[idx] = { ...idea, title: e.target.value };
+                      setCompareIdeas(next);
+                    }}
+                    required
+                  />
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="Domain (e.g. Healthcare, FinTech)"
+                    value={idea.application_area}
+                    onChange={(e) => {
+                      const next = [...compareIdeas];
+                      next[idx] = { ...idea, application_area: e.target.value };
+                      setCompareIdeas(next);
+                    }}
+                  />
+                  <textarea
+                    className="form-textarea"
+                    style={{ minHeight: "76px" }}
+                    placeholder="Problem Statement & Core Idea"
+                    value={idea.problem_statement}
+                    onChange={(e) => {
+                      const next = [...compareIdeas];
+                      next[idx] = { ...idea, problem_statement: e.target.value };
+                      setCompareIdeas(next);
+                    }}
+                    required
+                  />
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="Objectives"
+                    value={idea.objectives}
+                    onChange={(e) => {
+                      const next = [...compareIdeas];
+                      next[idx] = { ...idea, objectives: e.target.value };
+                      setCompareIdeas(next);
+                    }}
+                  />
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="Technologies (comma-separated)"
+                    value={idea.technologies}
+                    onChange={(e) => {
+                      const next = [...compareIdeas];
+                      next[idx] = { ...idea, technologies: e.target.value };
+                      setCompareIdeas(next);
+                    }}
+                  />
+                  <input
+                    type="text"
+                    className="form-input"
+                    placeholder="Dataset (optional)"
+                    value={idea.dataset}
+                    onChange={(e) => {
+                      const next = [...compareIdeas];
+                      next[idx] = { ...idea, dataset: e.target.value };
+                      setCompareIdeas(next);
+                    }}
+                  />
+                </div>
+              ))}
+            </div>
+
+            {compareError && (
+              <div style={{ marginTop: "12px", padding: "12px", background: "rgba(244, 63, 94, 0.15)", border: "1px solid rgba(244, 63, 94, 0.3)", borderRadius: "8px", color: "#fb7185", fontSize: "0.85rem" }}>
+                ⚠️ {compareError}
+              </div>
+            )}
+
+            <button type="submit" className="btn-submit" disabled={isCompareLoading}>
+              {isCompareLoading
+                ? "⚙️ Independently Analyzing All 3 Projects (Retrieval + SBERT + Agents)..."
+                : "⚖️ Compare All 3 Project Ideas & Recommend Best Project"}
+            </button>
+          </form>
+
+          {compareResult?.comparison && (
+            <div className="results-section">
+              <div className="decision-banner decision-proceed" style={{ marginBottom: "22px" }}>
+                <div className="decision-left">
+                  <div className="decision-icon">🏆</div>
+                  <div className="decision-title-group">
+                    <span className="decision-badge">1st Ranked Best Project Recommendation</span>
+                    <h2>{compareResult.comparison.recommended_project.project_title}</h2>
+                    <p style={{ fontSize: "0.86rem", color: "#e2e8f0", marginTop: "6px", lineHeight: 1.55 }}>
+                      {compareResult.comparison.recommended_project.why_recommended}
+                    </p>
+                  </div>
+                </div>
+                <div style={{ textAlign: "right" }}>
+                  <div style={{ fontSize: "0.74rem", textTransform: "uppercase", color: "var(--text-muted)" }}>
+                    Weighted Score
+                  </div>
+                  <div style={{ fontSize: "1.8rem", fontWeight: "800", color: "#34d399" }}>
+                    {compareResult.comparison.recommended_project.overall_score}
+                    <span style={{ fontSize: "1rem", color: "var(--text-dim)" }}>/100</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Transparent Weights & Methodology */}
+              <div className="section-card" style={{ marginBottom: "22px" }}>
+                <div className="section-header">
+                  <h3 className="section-title">
+                    <span>📊</span> Side-by-Side Comparison Matrix
+                  </h3>
+                  <span className="badge-tag">Role: {compareResult.comparison.user_category.replace(/_/g, " ")}</span>
+                </div>
+                <p style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginBottom: "12px" }}>
+                  {compareResult.comparison.ranking_methodology}
+                </p>
+                <div className="pill-group" style={{ marginBottom: "14px" }}>
+                  {Object.entries(compareResult.comparison.weights_used || {}).map(([k, w]) => (
+                    <span key={k} className="pill">
+                      {(compareResult.comparison.weight_labels?.[k] || k)}: <strong>{Math.round(w * 100)}%</strong>
+                    </span>
+                  ))}
+                </div>
+
+                <div style={{ overflowX: "auto" }}>
+                  <table className="comparison-table">
+                    <thead>
+                      <tr>
+                        <th>Rank</th>
+                        <th>Project Idea</th>
+                        <th>Weighted Score</th>
+                        <th>Originality</th>
+                        <th>Novelty</th>
+                        <th>Research Gap</th>
+                        <th>Feasibility</th>
+                        <th>Complexity Fit</th>
+                        <th>Impact</th>
+                        <th>Role Fit</th>
+                        <th>Existing Work</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(compareResult.comparison.comparison_table || []).map((row) => (
+                        <tr key={row.project_id}>
+                          <td>
+                            <span className={`rank-badge-${row.rank}`}>#{row.rank}</span>
+                          </td>
+                          <td>
+                            <strong style={{ color: "#ffffff" }}>{row.project_title}</strong>
+                            <div style={{ fontSize: "0.74rem", color: "var(--text-dim)" }}>{row.decision}</div>
+                          </td>
+                          <td style={{ fontWeight: 700, color: "#34d399" }}>{row.overall_score}</td>
+                          <td>{row.originality}</td>
+                          <td>{row.novelty}</td>
+                          <td>{row.research_gap}</td>
+                          <td>{row.feasibility}</td>
+                          <td>{row.complexity_manageability}</td>
+                          <td>{row.impact}</td>
+                          <td>{row.role_suitability}</td>
+                          <td style={{ fontSize: "0.76rem", color: "#cbd5e1" }}>{row.existing_solutions_summary}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              {/* Ranked 1st / 2nd / 3rd Detailed Cards */}
+              <div className="compare-cards-grid">
+                {(compareResult.comparison.ranked_projects || []).map((proj) => (
+                  <div key={proj.project_id} className="xai-card">
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px" }}>
+                      <span className={`rank-badge-${proj.rank}`}>{proj.rank_label}</span>
+                      <strong style={{ color: "#ffffff", fontFamily: "var(--font-mono)" }}>{proj.overall_score}/100</strong>
+                    </div>
+                    <h4 style={{ color: "#ffffff", fontSize: "0.95rem" }}>{proj.project_title}</h4>
+
+                    <div className="xai-subhead">Ranking Reasons</div>
+                    <ul className="reasons-list">
+                      {(proj.ranking_reasons || []).map((r, i) => (
+                        <li key={i}>{r}</li>
+                      ))}
+                    </ul>
+
+                    <div className="xai-subhead">Strengths</div>
+                    <ul className="reasons-list">
+                      {(proj.strengths || []).map((s, i) => (
+                        <li key={i}>{s}</li>
+                      ))}
+                    </ul>
+
+                    <div className="xai-subhead">Weaknesses & Risks</div>
+                    <ul className="reasons-list">
+                      {[...(proj.weaknesses || []), ...(proj.risks_and_limitations || [])].slice(0, 4).map((w, i) => (
+                        <li key={i}>{w}</li>
+                      ))}
+                    </ul>
+
+                    <div className="xai-subhead">Suggested Improvements</div>
+                    <ul className="reasons-list">
+                      {(proj.suggested_improvements || []).map((imp, i) => (
+                        <li key={i}>{imp}</li>
+                      ))}
+                    </ul>
+
+                    <div style={{ display: "flex", gap: "8px", marginTop: "auto", paddingTop: "8px" }}>
+                      <button
+                        type="button"
+                        className="preset-btn"
+                        style={{ padding: "5px 10px", fontSize: "0.75rem" }}
+                        onClick={() => handleLoadSavedAnalysis(proj.project_id)}
+                      >
+                        🔍 View Full Validation
+                      </button>
+                      <a
+                        href={getPdfReportUrl(proj.project_id)}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn-print"
+                        style={{ padding: "5px 10px", fontSize: "0.75rem", textDecoration: "none" }}
+                      >
+                        📄 PDF
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           )}
         </div>

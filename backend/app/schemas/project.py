@@ -12,8 +12,11 @@ Why Pydantic?
 """
 
 from pydantic import BaseModel, Field
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any, Literal
 from datetime import datetime
+
+
+UserCategoryType = Literal["researcher", "final_year_student", "first_year_student"]
 
 
 # ─── Request Schemas (what the user sends) ───
@@ -84,6 +87,10 @@ class ProjectCreate(BaseModel):
         max_length=5000,
         description="Optional abstract"
     )
+    user_category: Optional[UserCategoryType] = Field(
+        "final_year_student",
+        description="User category for tailored recommendations (researcher, final_year_student, first_year_student)"
+    )
 
 
 # ─── Understanding Response ───
@@ -131,6 +138,7 @@ class ProjectResponse(BaseModel):
     application_area: Optional[str] = None
     keywords: Optional[str] = None
     abstract: Optional[str] = None
+    user_category: Optional[UserCategoryType] = "final_year_student"
     domain: Optional[str] = None
     extracted_keywords: Optional[List[str]] = None
     extracted_concepts: Optional[Dict[str, Any]] = None
